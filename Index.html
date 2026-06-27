@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?= businessName ?></title>
+  <style>
+    :root {
+      --color-surface-primary: #f5f0eb;
+      --color-surface-dark: #1a1816;
+      --color-surface-card: #ffffff;
+      --color-surface-muted: #e8e6e3;
+      --color-accent: #d64527;
+      --color-accent-soft: rgba(214, 69, 39, 0.12);
+      --color-accent-tint: rgba(214, 69, 39, 0.04);
+      --color-text-primary: #1a1816;
+      --color-text-secondary: #373737;
+      --color-text-inverse: #f5f0eb;
+      --color-hairline: #ddd8d2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--color-surface-primary);
+      color: var(--color-text-primary);
+      line-height: 1.5;
+      font-size: 15px;
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--color-surface-card);
+      border-radius: 18px;
+      padding: 36px 32px;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, .06);
+    }
+    @media (max-width: 540px) { .wrap { padding: 24px 20px; } }
+
+    .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--color-hairline); }
+    .page-title { font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--color-accent); margin-bottom: 8px; }
+    .business { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+    .sub { color: var(--color-text-secondary); font-size: 14px; }
+
+    .step-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      color: var(--color-accent); text-transform: uppercase; margin: 24px 0 14px;
+    }
+
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-month { font-size: 16px; font-weight: 600; color: var(--color-text-primary); }
+    .cal-nav {
+      background: transparent; border: 0;
+      font-size: 22px; color: var(--color-text-secondary); cursor: pointer;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit; line-height: 1;
+    }
+    .cal-nav:hover { background: var(--color-surface-muted); color: var(--color-accent); }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 2px; margin-bottom: 6px; text-align: center;
+      font-size: 11px; font-weight: 600; color: var(--color-text-secondary);
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .day {
+      aspect-ratio: 1; border: 0; background: transparent;
+      border-radius: 50%; cursor: pointer;
+      font-size: 14px; font-weight: 500; color: var(--color-text-primary);
+      font-family: inherit; transition: .12s;
+    }
+    .day:hover:not(:disabled) { background: var(--color-surface-muted); color: var(--color-accent); font-weight: 700; }
+    .day.today { font-weight: 700; color: var(--color-accent); }
+    .day.active { background: var(--color-accent); color: var(--color-text-inverse); font-weight: 700; }
+    .day.active:hover { background: var(--color-accent); color: var(--color-text-inverse); }
+    .day:disabled { color: var(--color-hairline); cursor: not-allowed; }
+
+    .slots-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--color-hairline); }
+    .slots-title { font-size: 15px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 14px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; }
+    .slot {
+      padding: 12px 8px; background: var(--color-surface-card);
+      border: 1.5px solid var(--color-accent); color: var(--color-accent);
+      border-radius: 9px; font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: inherit; transition: .12s;
+    }
+    .slot:hover { background: var(--color-surface-muted); }
+    .slot.active { background: var(--color-accent); color: var(--color-text-inverse); }
+    .loading, .empty {
+      grid-column: 1 / -1; padding: 18px; text-align: center;
+      color: var(--color-text-secondary); font-size: 13px;
+    }
+
+    .selected-summary {
+      background: var(--color-accent-tint);
+      border: 1px solid var(--color-accent-soft);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--color-text-primary);
+    }
+    .selected-summary b { color: var(--color-accent); }
+
+    .form label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--color-text-primary); margin: 14px 0 6px;
+    }
+    .form .req { color: var(--color-accent); }
+    .form .muted { color: var(--color-text-secondary); font-weight: 400; }
+    .form input, .form textarea {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--color-hairline); border-radius: 8px;
+      font-family: inherit; font-size: 14px;
+      color: var(--color-text-primary); background: var(--color-surface-card); transition: .12s;
+    }
+    .form input:focus, .form textarea:focus {
+      outline: 0; border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+    .form textarea { resize: vertical; min-height: 70px; }
+
+    .btn-primary {
+      width: 100%; background: var(--color-accent); color: var(--color-text-inverse);
+      border: 0; padding: 13px; border-radius: 9px;
+      font-weight: 600; font-size: 15px; cursor: pointer;
+      font-family: inherit; margin-top: 18px; transition: .15s;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(.93); }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+    .btn-link {
+      background: transparent; border: 0; color: var(--color-text-secondary);
+      font-size: 13px; cursor: pointer; font-family: inherit;
+      padding: 0; margin-bottom: 16px;
+    }
+    .btn-link:hover { color: var(--color-accent); }
+
+    .form-msg { margin-top: 12px; font-size: 13px; text-align: center; min-height: 18px; }
+
+    .success { text-align: center; padding: 12px 0; }
+    .success-check {
+      width: 72px; height: 72px;
+      border-radius: 50%; background: var(--color-accent-tint);
+      margin: 0 auto 22px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .success-check::after {
+      content: '';
+      width: 28px; height: 14px;
+      border-left: 3px solid var(--color-accent);
+      border-bottom: 3px solid var(--color-accent);
+      transform: rotate(-45deg) translate(2px, -4px);
+    }
+    .success h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 18px; color: var(--color-text-primary); }
+    .success-time { font-size: 17px; font-weight: 600; color: var(--color-accent); margin-bottom: 6px; }
+    .success-meta { color: var(--color-text-secondary); font-size: 14px; margin-bottom: 6px; }
+    .email-note { color: var(--color-text-secondary); font-size: 13px; margin: 22px 0 18px; }
+    .btn-meet {
+      display: inline-block; background: var(--color-accent); color: var(--color-text-inverse);
+      padding: 12px 28px; border-radius: 9px;
+      font-weight: 600; text-decoration: none; font-size: 14px;
+    }
+    .btn-meet:hover { filter: brightness(.93); }
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--color-accent);
+      color: var(--color-accent);
+      padding: 10px 20px; border-radius: 9px;
+      font-weight: 600; font-size: 14px;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-secondary:hover { background: var(--color-surface-muted); }
+
+    :root {
+      --color-accent: <?= brand ?>;
+      --color-accent-soft: <?= brandSoft ?>;
+      --color-accent-tint: <?= brandTint ?>;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="page-title">Book a meeting</div>
+      <div class="business"><?= businessName ?></div>
+      <div class="sub">Pick a date and time</div>
+    </div>
+
+    <div id="reschedBanner" style="display:none;background:var(--color-accent-tint);border:1px solid var(--color-accent-soft);color:var(--color-text-primary);padding:12px 14px;border-radius:10px;margin-bottom:20px;font-size:13px;">
+      Rescheduling <b id="reschedOld"></b> — pick a new time below.
+    </div>
+
+    <div id="step1">
+      <div class="step-label">Select a date</div>
+      <div class="cal-header">
+        <button class="cal-nav" id="prevMonth" aria-label="Previous month">‹</button>
+        <div class="cal-month" id="monthLabel"></div>
+        <button class="cal-nav" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+
+      <div class="slots-section" id="slotsSection" style="display:none">
+        <div class="slots-title" id="slotsTitle"></div>
+        <div class="slots-grid" id="slotsGrid"></div>
+      </div>
+    </div>
+
+    <div id="step2" style="display:none">
+      <button class="btn-link" id="backBtn">‹ Back</button>
+      <div class="step-label">Your details</div>
+      <div class="selected-summary">📅 <b id="summaryDateTime"></b></div>
+      <div class="form">
+        <label>Your name <span class="req">*</span></label>
+        <input id="vName" type="text" autocomplete="name">
+        <label>Email <span class="req">*</span></label>
+        <input id="vEmail" type="email" autocomplete="email">
+        <label>Phone <span class="muted">(optional)</span></label>
+        <input id="vPhone" type="tel" autocomplete="tel">
+        <label>Notes <span class="muted">(optional)</span></label>
+        <textarea id="vNotes" rows="3" placeholder="Anything you want to share?"></textarea>
+        <button class="btn-primary" id="confirmBtn">Confirm booking</button>
+        <div class="form-msg" id="formMsg"></div>
+      </div>
+    </div>
+
+    <div id="step3" style="display:none">
+      <div class="success">
+        <div class="success-check"></div>
+        <h2 id="successHeading">Appointment booked</h2>
+        <div class="success-time" id="successDateTime"></div>
+        <div class="success-meta" id="successBusiness"></div>
+        <div id="successMeetBox" style="display:none;margin:24px 0;">
+          <a href="#" id="successMeetBtn" target="_blank" class="btn-meet">Join Google Meet</a>
+          <div class="success-meta" style="margin-top:8px;">A Google Meet link is included in your email.</div>
+        </div>
+        <p class="email-note">
+          A confirmation has been sent to <b id="successEmail"></b>.
+        </p>
+        <button class="btn-secondary" id="restartBtn">Book another</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = <?!= config ?>;
+    const BUSINESS_NAME = <?!= businessNameJs ?>;
+
+    let currentMonth = new Date();
+    let selectedDate = null;
+    let selectedTime = null;
+
+    const $ = id => document.getElementById(id);
+    const el = {
+      monthLabel: $('monthLabel'), calGrid: $('calGrid'),
+      slotsSection: $('slotsSection'), slotsTitle: $('slotsTitle'), slotsGrid: $('slotsGrid'),
+      step1: $('step1'), step2: $('step2'), step3: $('step3'),
+      backBtn: $('backBtn'), summaryDateTime: $('summaryDateTime'),
+      vName: $('vName'), vEmail: $('vEmail'), vPhone: $('vPhone'), vNotes: $('vNotes'),
+      confirmBtn: $('confirmBtn'), formMsg: $('formMsg'),
+      successDateTime: $('successDateTime'), successBusiness: $('successBusiness'),
+      successMeetBox: $('successMeetBox'), successMeetBtn: $('successMeetBtn'), successEmail: $('successEmail'),
+      restartBtn: $('restartBtn'), prevMonth: $('prevMonth'), nextMonth: $('nextMonth'),
+      reschedBanner: $('reschedBanner'), reschedOld: $('reschedOld'), successHeading: $('successHeading')
+    };
+
+    let reschedule = CONFIG.reschedule || null;
+
+    const pad2 = n => String(n).padStart(2, "0");
+    const toIso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+    const fmtDate = (d, o) => d.toLocaleDateString("en-US", o);
+
+    function renderCalendar() {
+      el.monthLabel.textContent = fmtDate(currentMonth, { month: "long", year: "numeric" });
+
+      const first = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+      const last  = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
+      const startDow = first.getDay();
+      const daysInMonth = last.getDate();
+
+      const maxDate = new Date();
+      maxDate.setDate(maxDate.getDate() + CONFIG.daysAhead);
+      maxDate.setHours(23, 59, 59, 999);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const todayIso = toIso(new Date());
+
+      let html = "";
+      for (let i = 0; i < startDow; i++) html += "<div></div>";
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), d);
+        const iso = toIso(date);
+        const weekday = fmtDate(date, { weekday: "long" });
+        const disabled = date < today || date > maxDate || CONFIG.availableWeekdays.indexOf(weekday) < 0;
+        let cls = "day" + (disabled ? " disabled" : "") + (iso === todayIso ? " today" : "") + (iso === selectedDate ? " active" : "");
+        html += `<button class="${cls}" data-date="${iso}" ${disabled ? "disabled" : ""}>${d}</button>`;
+      }
+      el.calGrid.innerHTML = html;
+      el.calGrid.querySelectorAll(".day:not(:disabled)").forEach(b => {
+        b.onclick = () => pickDate(b.dataset.date);
+      });
+    }
+
+    function pickDate(iso) {
+      selectedDate = iso;
+      renderCalendar();
+
+      el.slotsTitle.textContent = fmtDate(parseIso(iso), { weekday: "long", month: "long", day: "numeric" });
+      el.slotsSection.style.display = "block";
+      el.slotsGrid.innerHTML = '<div class="loading">Loading available times…</div>';
+
+      google.script.run
+        .withSuccessHandler(renderSlots)
+        .withFailureHandler(e => {
+          el.slotsGrid.innerHTML = '<div class="empty">Could not load times. Please try again.</div>';
+        })
+        .getAvailableTimes(iso);
+    }
+
+    function renderSlots(times) {
+      if (!times || !times.length) {
+        el.slotsGrid.innerHTML = '<div class="empty">No times available on this date. Pick another.</div>';
+        return;
+      }
+      el.slotsGrid.innerHTML = times.map(t => `<button class="slot" data-time="${t}">${t}</button>`).join('');
+      el.slotsGrid.querySelectorAll(".slot").forEach(b => {
+        b.onclick = () => pickSlot(b.dataset.time);
+      });
+    }
+
+    function pickSlot(time) {
+      selectedTime = time;
+      const dateLabel = fmtDate(parseIso(selectedDate), { weekday: "long", month: "long", day: "numeric" });
+      el.summaryDateTime.textContent = `${dateLabel} at ${time}`;
+      el.step1.style.display = "none";
+      el.step2.style.display = "block";
+      setTimeout(() => el.vName.focus(), 120);
+    }
+
+    el.prevMonth.onclick = () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      renderCalendar();
+    };
+    el.nextMonth.onclick = () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      renderCalendar();
+    };
+    el.backBtn.onclick = () => {
+      el.step1.style.display = "block";
+      el.step2.style.display = "none";
+    };
+    el.restartBtn.onclick = () => {
+      selectedDate = null;
+      selectedTime = null;
+      [el.vName, el.vEmail, el.vPhone, el.vNotes].forEach(i => i.value = "");
+      el.confirmBtn.disabled = false;
+      msg("", "");
+      el.step3.style.display = "none";
+      el.step1.style.display = "block";
+      el.slotsSection.style.display = "none";
+      renderCalendar();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    el.confirmBtn.onclick = () => {
+      const name  = el.vName.value.trim();
+      const email = el.vEmail.value.trim();
+      const phone = el.vPhone.value.trim();
+      const notes = el.vNotes.value.trim();
+
+      if (!name || !email) { msg("Please fill name and email.", "#d64527"); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("Please enter a valid email.", "#d64527"); return; }
+
+      msg(reschedule ? "Rescheduling…" : "Booking…", "#d64527");
+      el.confirmBtn.disabled = true;
+
+      const payload = { date: selectedDate, time: selectedTime, name, email, phone, notes };
+      const runner = google.script.run
+        .withSuccessHandler(r => {
+          if (r && r.error) {
+            msg("✗ " + r.error, "#d64527");
+            el.confirmBtn.disabled = false;
+            return;
+          }
+          showSuccess(r);
+        })
+        .withFailureHandler(e => {
+          msg((reschedule ? "Reschedule" : "Booking") + " failed. Please try again.", "#d64527");
+          el.confirmBtn.disabled = false;
+        });
+
+      if (reschedule) runner.rescheduleBooking(reschedule.id, reschedule.token, payload);
+      else runner.createBooking(payload);
+    };
+
+    function showSuccess(r) {
+      const dateLabel = fmtDate(parseIso(r.date), { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      el.successHeading.textContent = reschedule ? "Appointment rescheduled" : "Appointment booked";
+      el.successDateTime.textContent = `${dateLabel} at ${r.time}`;
+      el.successBusiness.textContent = BUSINESS_NAME;
+      el.successEmail.textContent = r.email;
+      el.successMeetBox.style.display = r.meet_link ? "block" : "none";
+      if (r.meet_link) el.successMeetBtn.href = r.meet_link;
+
+      // Done rescheduling — drop back to normal mode so "Book another" is a fresh booking.
+      if (reschedule) {
+        reschedule = null;
+        el.reschedBanner.style.display = "none";
+        el.confirmBtn.textContent = "Confirm booking";
+      }
+
+      el.step2.style.display = "none";
+      el.step3.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function msg(t, c) {
+      el.formMsg.textContent = t;
+      el.formMsg.style.color = c;
+    }
+
+    if (reschedule) {
+      el.reschedBanner.style.display = "block";
+      el.reschedOld.textContent = `${reschedule.oldDateLabel} at ${reschedule.oldTime}`;
+      el.confirmBtn.textContent = "Confirm reschedule";
+    }
+
+    renderCalendar();
+  </script>
+</body>
+</html>
