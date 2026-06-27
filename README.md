@@ -59,7 +59,7 @@ Configure the app and paste your web page link in one place.
 ### What you'll need
 
 - A Google account
-- A Google Sheet (you'll create this during setup)
+- A Google Sheet (you'll create this in Step 1)
 
 That's it. No coding knowledge is required.
 
@@ -88,13 +88,21 @@ In the Apps Script editor, create two files:
 #### Step 3: Enable Google services
 
 1. Click **Services → +**.
-2. Add **Calendar API**.
+2. Add **Google Calendar API**.
 3. Click **Services → +** again.
 4. Add **Gmail API**.
 
 These let the app read your calendar and send emails on your behalf.
 
-#### Step 4: Deploy as a web app
+#### Step 4: Run setup
+
+Reload your spreadsheet so the new **📅 oCalendar** menu appears in the menu bar. Open it and click **Run setup**.
+
+The first time you run it, Google asks you to approve permissions. This is safe because it's your own app, running under your own account. Approve them.
+
+Setup creates three tabs for you: **Availability**, **Bookings**, and **Settings**. Open the **Settings** tab to set your business name, colors, and other preferences, and use the **Availability** tab to choose your open days and time slots.
+
+#### Step 5: Deploy as a web app
 
 1. Click **Deploy → New deployment**.
 2. Under **Select type**, choose **Web app**.
@@ -102,14 +110,11 @@ These let the app read your calendar and send emails on your behalf.
 4. Set **Who has access** to **Anyone**.
 5. Click **Deploy**.
 
-Google will give you a web page link that looks like `https://script.google.com/...`. Copy it. You'll paste it into your spreadsheet in the next step.
+Google will give you a web page link that looks like `https://script.google.com/macros/s/.../exec`. Copy it.
 
-#### Step 5: Run the setup wizard
+#### Step 6: Add your booking link
 
-Back in your spreadsheet, you'll see a new menu item called **oCalendar**. Open it and click **Setup Wizard**. Follow the prompts to:
-
-- Allow Google permissions (this is safe because it's your own app).
-- Paste the web page link from Step 4 when asked.
+Back in your spreadsheet, open the **📅 oCalendar** menu and click **Show booking link**. Paste the `/exec` link from Step 5 and click **Save**. (You can also paste it straight into the `web_app_url` row of the **Settings** tab.)
 
 That's it. Your scheduling page is live. Share the link with anyone who might want to book time with you.
 
