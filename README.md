@@ -33,7 +33,7 @@ Unlike Calendly, you do not install anything on a server or hand your data over 
 ## Screenshots
 
 ### Availability Configuration
-Set your open hours and days directly in the spreadsheet.
+Set your open hours and days directly in the spreadsheet. if you delete a row it means your users can't book the day e.g deleting Wednesday means users can only book other days. you can also adjust the time
 
 <img src="images/availabilty.png" alt="Availability settings" width="600">
 
